@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es-BO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premios Juventud Bolivia — Votación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,700&family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --midnight:#0b0d1c;
+    --midnight-2:#141733;
+    --wine:#7a1f2b;
+    --wine-light:#a52d3c;
+    --gold:#d4af37;
+    --gold-light:#f4e5a1;
+    --violet-glow:#3d1a5c;
+    --cream:#f5efe0;
+    --cream-dim:#cfc7b3;
+    --success:#3f8f5f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, var(--violet-glow) 0%, transparent 55%),
+      radial-gradient(ellipse at 15% 100%, rgba(122,31,43,0.35) 0%, transparent 50%),
+      var(--midnight);
+    color:var(--cream);
+    font-family:'Inter', sans-serif;
+    overflow-x:hidden;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+      radial-gradient(circle, rgba(212,175,55,0.35) 1px, transparent 1.5px);
+    background-size:38px 38px;
+    opacity:.18;
+    z-index:0;
+  }
+
+  .eyebrow{
+    font-family:'Barlow Condensed', sans-serif;
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    font-size:13px;
+    color:var(--gold);
+    font-weight:600;
+  }
+
+  h1,h2,h3{ font-family:'Playfair Display', serif; margin:0; }
+
+  .screen{
+    display:none;
+    min-height:100vh;
+    width:100%;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    z-index:1;
+    padding:32px 20px 64px;
+  }
+  .screen.active{
+    display:flex;
+    animation:fadeIn .7s ease both;
+  }
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .curtain{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .flash-bar{
+    position:absolute;
+    top:0; bottom:0; left:0;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.16) 0 3px, transparent 3px 26px),
+      linear-gradient(100deg, #b3862a, var(--gold-light) 35%, #fffbe8 50%, var(--gold-light) 65%, #b3862a);
+    box-shadow:0 0 90px 20px rgba(212,175,55,.55);
+    transform:translateX(-115%) skewX(-6deg);
+  }
+  .curtain.run .flash-bar{
+    animation:flashSweep 1.05s cubic-bezier(.61,0,.3,1) forwards;
+  }
+  @keyframes flashSweep{
+    0%{   transform:translateX(-115%) skewX(-6deg); }
+    42%{  transform:translateX(0%) skewX(-6deg); }
+    58%{  transform:translateX(0%) skewX(-6deg); }
+    100%{ transform:translateX(115%) skewX(-6deg); }
+  }
+  .flash-bar .flash-text{
+    font-family:'Playfair Display', serif;
+    font-weight:900;
+    font-style:italic;
+    font-size:clamp(1.6rem, 5vw, 3rem);
+    letter-spacing:.03em;
+    color:#241505;
+    text-shadow:0 2px 0 rgba(255,255,255,.35);
+    opacity:0;
+    transform:scale(.85);
+    white-space:nowrap;
+  }
+  .curtain.run .flash-bar .flash-text{
+    animation:flashText 1.05s cubic-bezier(.61,0,.3,1) forwards;
+  }
+  @keyframes flashText{
+    0%,38%{  opacity:0; transform:scale(.85); }
+    46%{     opacity:1; transform:scale(1.06); }
+    54%{     opacity:1; transform:scale(1); }
+    62%,100%{opacity:0; transform:scale(1.1); }
+  }
+  .flash-bar::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(100deg, transparent 0%, rgba(255,255,255,.75) 48%, transparent 60%);
+    background-size:60% 100%;
+    background-repeat:no-repeat;
+    background-position:-60% 0;
+    mix-blend-mode:screen;
+  }
+  .curtain.run .flash-bar::after{
+    animation:flashShine 1.05s linear forwards;
+  }
+  @keyframes flashShine{
+    0%{ background-position:-60% 0; }
+    100%{ background-position:160% 0; }
+  }
+
+  #hero .wrap{
+    max-width:760px;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:22px;
+  }
+  .trophy{
+    width:86px; height:86px;
+    filter:drop-shadow(0 0 18px rgba(212,175,55,.55));
+  }
+  .brand-line{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    color:var(--cream-dim);
+  }
+  .brand-line .rule{ width:44px; height:1px; background:linear-gradient(90deg, transparent, var(--gold)); }
+  .brand-line .rule.r{ background:linear-gradient(90deg, var(--gold), transparent); }
+
+  #hero h1{
+    font-size:clamp(2.6rem, 7vw, 4.6rem);
+    line-height:1.04;
+    font-weight:900;
+    background:linear-gradient(180deg, var(--gold-light), var(--gold) 60%, #a9822a);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 2px 40px rgba(212,175,55,.25);
+  }
+  #hero h1 em{
+    font-style:italic;
+    display:block;
+    font-size:.42em;
+    letter-spacing:.02em;
+    color:var(--cream);
+    -webkit-text-fill-color:var(--cream);
+    margin-top:6px;
+    font-weight:600;
+  }
+  #hero p.sub{
+    max-width:480px;
+    color:var(--cream-dim);
+    font-size:1.02rem;
+    line-height:1.6;
+  }
+
+  .btn{
+    font-family:'Barlow Condensed', sans-serif;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-weight:700;
+    font-size:15px;
+    border:none;
+    cursor:pointer;
+    padding:16px 40px;
+    border-radius:2px;
+    background:linear-gradient(180deg, var(--gold-light), var(--gold));
+    color:#20140a;
+    box-shadow:0 10px 30px rgba(212,175,55,.25), inset 0 1px 0 rgba(255,255,255,.6);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); box-shadow:0 14px 34px rgba(212,175,55,.4), inset 0 1px 0 rgba(255,255,255,.6); }
+  .btn:active{ transform:translateY(0); }
+  .btn:focus-visible{ outline:2px solid var(--cream); outline-offset:3px; }
+  .btn.ghost{
+    background:transparent;
+    color:var(--cream);
+    border:1px solid rgba(245,239,224,.35);
+    box-shadow:none;
+  }
+  .btn.ghost:hover{ border-color:var(--gold); color:var(--gold); }
+  .btn.wine{
+    background:linear-gradient(180deg, var(--wine-light), var(--wine));
+    color:var(--cream);
+    box-shadow:0 10px 30px rgba(122,31,43,.4), inset 0 1px 0 rgba(255,255,255,.15);
+  }
+
+  .ticket{
+    width:100%;
+    max-width:480px;
+    background:linear-gradient(180deg, var(--midnight-2), #0e1128);
+    border:1px solid rgba(212,175,55,.28);
+    border-radius:6px;
+    padding:38px 34px 34px;
+    position:relative;
+    box-shadow:0 30px 60px rgba(0,0,0,.5);
+  }
+  .ticket::before, .ticket::after{
+    content:"";
+    position:absolute;
+    top:50%;
+    width:22px; height:22px;
+    background:var(--midnight);
+    border-radius:50%;
+    transform:translateY(-50%);
+    box-shadow:0 0 0 1px rgba(212,175,55,.28);
+  }
+  .ticket-header{ text-align:center; margin-bottom:26px; }
+  .ticket-header h2{ font-size:1.7rem; color:var(--cream); margin-top:8px; }
+  .ticket-header p{ color:var(--cream-dim); font-size:.92rem; margin-top:6px; }
+
+  .field{ margin-bottom:20px; }
+  .field label{
+    display:block;
+    font-family:'Barlow Condensed', sans-serif;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:12.5px;
+    color:var(--gold);
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .field input, .field select{
+    width:100%;
+    background:rgba(245,239,224,.05);
+    border:1px solid rgba(245,239,224,.22);
+    color:var(--cream);
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    padding:13px 14px;
+    border-radius:3px;
+    outline:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .field input::placeholder{ color:rgba(245,239,224,.35); }
+  .field input:focus, .field select:focus{
+    border-color:var(--gold);
+    background:rgba(245,239,224,.08);
+  }
+  .field select{ appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%23d4af37' stroke-width='1.6' fill='none'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+  }
+  .field select option{ background:var(--midnight-2); color:var(--cream); }
+  .error-msg{
+    color:#e39aa4;
+    font-size:12.5px;
+    margin-top:6px;
+    min-height:16px;
+    font-family:'Inter', sans-serif;
+  }
+  .ticket .btn{ width:100%; margin-top:6px; }
+
+  #vote-screen{ align-items:flex-start; padding-top:56px; }
+  .vote-wrap{ max-width:1180px; width:100%; margin:0 auto; }
+  .vote-head{ text-align:center; margin-bottom:38px; }
+  .vote-head h2{
+    font-size:clamp(1.9rem, 4vw, 2.7rem);
+    color:var(--gold-light);
+    margin-top:10px;
+  }
+  .vote-head p{ color:var(--cream-dim); margin-top:10px; font-size:.98rem; }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
+    gap:16px;
+  }
+  .card{
+    background:linear-gradient(180deg, var(--midnight-2), #0d0f24);
+    border:1px solid rgba(212,175,55,.18);
+    border-radius:5px;
+    overflow:hidden;
+    cursor:pointer;
+    position:relative;
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover, .card:focus-visible{
+    transform:translateY(-5px);
+    border-color:var(--gold);
+    box-shadow:0 16px 30px rgba(0,0,0,.45);
+    outline:none;
+  }
+  .card .num{
+    position:absolute;
+    top:8px; left:8px;
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:.06em;
+    background:rgba(11,13,28,.75);
+    border:1px solid rgba(212,175,55,.4);
+    color:var(--gold);
+    padding:3px 8px;
+    border-radius:2px;
+  }
+  .card .photo{
+    aspect-ratio:3/4;
+    background:
+      radial-gradient(circle at 50% 32%, rgba(212,175,55,.16), transparent 60%),
+      linear-gradient(160deg, #1b1e3c, #0b0d1c);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .card .photo svg{ width:38%; opacity:.35; }
+  .card .name{
+    font-family:'Barlow Condensed', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-size:13px;
+    font-weight:600;
+    text-align:center;
+    padding:10px 6px 12px;
+    color:var(--cream-dim);
+  }
+  .card.voted{
+    border-color:var(--gold);
+    box-shadow:0 0 0 1px var(--gold), 0 16px 30px rgba(212,175,55,.15);
+  }
+  .card.voted .name{ color:var(--gold); }
+  .card.voted::after{
+    content:"✓ Tu voto";
+    position:absolute;
+    bottom:0; left:0; right:0;
+    background:linear-gradient(180deg, transparent, rgba(212,175,55,.92) 55%);
+    color:#20140a;
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-align:center;
+    padding:22px 0 8px;
+  }
+
+  .vote-note{
+    text-align:center;
+    color:var(--cream-dim);
+    font-size:.82rem;
+    margin-top:34px;
+    opacity:.7;
+  }
+
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(6,7,16,.72);
+    backdrop-filter:blur(3px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .overlay.active{ display:flex; animation:fadeIn .25s ease both; }
+
+  .stub{
+    width:100%; max-width:400px;
+    background:linear-gradient(180deg, var(--midnight-2), #0d0f24);
+    border:1px solid rgba(212,175,55,.35);
+    border-radius:6px;
+    padding:34px 30px;
+    text-align:center;
+    position:relative;
+    box-shadow:0 30px 70px rgba(0,0,0,.6);
+  }
+  .stub .divider{
+    border:none;
+    border-top:1px dashed rgba(212,175,55,.35);
+    margin:22px -30px;
+    position:relative;
+  }
+  .stub .divider::before, .stub .divider::after{
+    content:"";
+    position:absolute;
+    top:-9px;
+    width:18px; height:18px;
+    background:var(--midnight);
+    border-radius:50%;
+  }
+  .stub .divider::before{ left:-9px; }
+  .stub .divider::after{ right:-9px; }
+
+  .stub .icon-circle{
+    width:54px; height:54px;
+    border-radius:50%;
+    margin:0 auto 16px;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--gold);
+  }
+  .stub h3{ font-size:1.4rem; color:var(--cream); margin-bottom:8px; }
+  .stub p{ color:var(--cream-dim); font-size:.94rem; line-height:1.6; }
+  .stub .num-big{
+    font-family:'Barlow Condensed', sans-serif;
+    color:var(--gold);
+    font-weight:700;
+    letter-spacing:.05em;
+  }
+  .stub .actions{ display:flex; gap:12px; margin-top:24px; }
+  .stub .actions .btn{ flex:1; padding:14px 10px; font-size:13.5px; }
+
+  #success-stub .icon-circle{ border-color:var(--success); }
+  #success-stub .icon-circle svg{ stroke:var(--success); }
+
+  .visually-hidden{
+    position:absolute; width:1px; height:1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
+  }
+
+  @media (max-width:520px){
+    .ticket{ padding:30px 22px 26px; }
+    .stub{ padding:28px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="flash-bar">
+    <span class="flash-text">PREMIOS JUVENTUD</span>
+  </div>
+</div>
+
+<section class="screen active" id="hero">
+  <div class="wrap">
+    <svg class="trophy" viewBox="0 0 64 64" fill="none">
+      <path d="M20 8h24v10a12 12 0 0 1-24 0V8z" stroke="#d4af37" stroke-width="2"/>
+      <path d="M20 10H10a8 8 0 0 0 8 12" stroke="#d4af37" stroke-width="2"/>
+      <path d="M44 10h10a8 8 0 0 1-8 12" stroke="#d4af37" stroke-width="2"/>
+      <path d="M32 30v10" stroke="#d4af37" stroke-width="2"/>
+      <path d="M22 52h20l-3-8H25l-3 8z" stroke="#d4af37" stroke-width="2"/>
+      <path d="M27 40h10v4H27z" stroke="#d4af37" stroke-width="2"/>
+    </svg>
+    <div class="brand-line"><span class="rule"></span><span class="eyebrow">Premios Juventud</span><span class="rule r"></span></div>
+    <h1>Premios Juventud<em>Bolivia · Edición de Votación</em></h1>
+    <p class="sub">Tu voto elige a quién sube al escenario. Regístrate, elige a tu favorito entre los 20 nominados y sella tu voto.</p>
+    <button class="btn" id="start-btn">Comenzar</button>
+  </div>
+</section>
+
+<section class="screen" id="form-screen">
+  <div class="ticket">
+    <div class="ticket-header">
+      <span class="eyebrow">Boleto de acceso</span>
+      <h2>Regístrate para votar</h2>
+      <p>Completa tus datos para desbloquear la boleta de nominados.</p>
+    </div>
+    <form id="vote-form" novalidate>
+      <div class="field">
+        <label for="fullname">Nombre completo</label>
+        <input type="text" id="fullname" name="fullname" placeholder="Ej. María Fernanda Rojas" autocomplete="name" required>
+        <div class="error-msg" id="err-fullname"></div>
+      </div>
+      <div class="field">
+        <label for="whatsapp">Número de WhatsApp</label>
+        <input type="tel" id="whatsapp" name="whatsapp" placeholder="Ej. 70012345" inputmode="numeric" autocomplete="tel" required>
+        <div class="error-msg" id="err-whatsapp"></div>
+      </div>
+      <div class="field">
+        <label for="department">Departamento</label>
+        <select id="department" name="department" required>
+          <option value="" disabled selected>Selecciona tu departamento</option>
+          <option>La Paz</option>
+          <option>Santa Cruz</option>
+          <option>Cochabamba</option>
+          <option>Oruro</option>
+          <option>Potosí</option>
+          <option>Chuquisaca</option>
+          <option>Tarija</option>
+          <option>Beni</option>
+          <option>Pando</option>
+        </select>
+        <div class="error-msg" id="err-department"></div>
+      </div>
+      <button type="submit" class="btn">Continuar a la boleta</button>
+    </form>
+  </div>
+</section>
+
+<section class="screen" id="vote-screen">
+  <div class="vote-wrap">
+    <div class="vote-head">
+      <span class="eyebrow">Boleta oficial</span>
+      <h2>Elige a tu nominado</h2>
+      <p>Toca un cuadro para votar. Solo se permite un voto por participante.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="vote-note">Las fotos de cada nominado se agregarán próximamente. Este es un sitio de prueba — la votación aún no está conectada a un destino final.</p>
+  </div>
+</section>
+
+<div class="overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="stub">
+    <span class="eyebrow">Confirmar voto</span>
+    <h3 id="confirm-title" style="margin-top:10px;">Votar por cuadro número <span class="num-big" id="confirm-num">—</span></h3>
+    <hr class="divider">
+    <p>Una vez enviado, tu voto no se puede cambiar. ¿Confirmas tu elección?</p>
+    <div class="actions">
+      <button class="btn ghost" id="cancel-vote">Cancelar</button>
+      <button class="btn wine" id="confirm-vote">Votar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-title">
+  <div class="stub" id="success-stub">
+    <div class="icon-circle">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3f8f5f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+    <h3 id="success-title">Votación enviada</h3>
+    <hr class="divider">
+    <p>Tu votación ha sido registrada. Gracias por participar en Premios Juventud Bolivia — votación terminada.</p>
+    <div class="actions">
+      <button class="btn" id="close-success">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var screens = {
+    hero: document.getElementById('hero'),
+    form: document.getElementById('form-screen'),
+    vote: document.getElementById('vote-screen')
+  };
+  var curtain = document.getElementById('curtain');
+
+  // Pega aquí la URL que te da Google al publicar el Apps Script como "Web App".
+  var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwx_lZBlkknQ70_m4AIaRONu2SThB1XVqmFtMicWOFg4NDKIHljt9D5tH3Dhh79KkU0/exec';
+
+  function postToSheet(payload){
+    return fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita el preflight CORS con Apps Script
+      body: JSON.stringify(payload)
+    }).then(function(res){ return res.json(); });
+  }
+
+  function goTo(name){
+    curtain.classList.remove('run');
+    void curtain.offsetWidth; // reinicia la animación
+    curtain.classList.add('run');
+    window.setTimeout(function(){
+      Object.keys(screens).forEach(function(k){ screens[k].classList.remove('active'); });
+      screens[name].classList.add('active');
+      window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+    }, 500);
+  }
+
+  // ---------- HERO -> FORM ----------
+  document.getElementById('start-btn').addEventListener('click', function(){
+    goTo('form');
+  });
+
+  // ---------- VALIDACIÓN DEL FORMULARIO (sin chequeo contra Google Sheets) ----------
+  var currentVoterPhone = null;
+  var currentVoterName = null;
+  var currentVoterDept = null;
+  var form = document.getElementById('vote-form');
+  var submitBtn = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var ok = true;
+
+    var fullname = document.getElementById('fullname');
+    var whatsapp = document.getElementById('whatsapp');
+    var department = document.getElementById('department');
+
+    var errFullname = document.getElementById('err-fullname');
+    var errWhatsapp = document.getElementById('err-whatsapp');
+    var errDepartment = document.getElementById('err-department');
+
+    errFullname.textContent = ''; errWhatsapp.textContent = ''; errDepartment.textContent = '';
+
+    if (fullname.value.trim().length < 3){
+      errFullname.textContent = 'Escribe tu nombre completo.';
+      ok = false;
+    }
+    var digits = whatsapp.value.replace(/\D/g,'');
+    if (digits.length < 7){
+      errWhatsapp.textContent = 'Ingresa un número de WhatsApp válido.';
+      ok = false;
+    }
+    if (!department.value){
+      errDepartment.textContent = 'Selecciona tu departamento.';
+      ok = false;
+    }
+
+    if (!ok) return;
+
+    // Se pasa directo a la boleta: ya no se verifica contra Google Sheets si el
+    // número/nombre ya votó antes. Esto es lo que generaba la demora de ~20s.
+    currentVoterName = fullname.value.trim();
+    currentVoterPhone = digits;
+    currentVoterDept = department.value;
+
+    form.reset();
+    goTo('vote');
+  });
+
+  // ---------- BOLETA DE 20 NOMINADOS ----------
+  var grid = document.getElementById('grid');
+  var TOTAL = 20;
+  var placeholderSvg =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>';
+
+  for (var i = 1; i <= TOTAL; i++){
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card';
+    card.setAttribute('data-num', i);
+    card.setAttribute('aria-label', 'Votar por cuadro número ' + i);
+    card.innerHTML =
+      '<span class="num">N.º ' + i + '</span>' +
+      '<span class="photo">' + placeholderSvg + '</span>' +
+      '<span class="name">Nominado ' + i + '</span>';
+    grid.appendChild(card);
+  }
+
+  // ---------- CONTROL DE VOTO (solo local, visual, en este navegador) ----------
+  var VOTE_KEY = 'pjb_vote_cast';
+  var COUNTS_KEY = 'pjb_vote_counts';
+
+  function getCounts(){
+    try{ return JSON.parse(localStorage.getItem(COUNTS_KEY)) || {}; }
+    catch(e){ return {}; }
+  }
+  function saveCounts(counts){
+    try{ localStorage.setItem(COUNTS_KEY, JSON.stringify(counts)); }catch(e){}
+  }
+  function alreadyVoted(){
+    try{ return localStorage.getItem(VOTE_KEY); }catch(e){ return null; }
+  }
+  function markVoted(num){
+    try{ localStorage.setItem(VOTE_KEY, num); }catch(e){}
+  }
+
+  function refreshVotedStyle(){
+    var voted = alreadyVoted();
+    if (!voted) return;
+    var el = grid.querySelector('.card[data-num="' + voted + '"]');
+    if (el) el.classList.add('voted');
+  }
+  refreshVotedStyle();
+
+  var pendingNum = null;
+  var confirmOverlay = document.getElementById('confirm-overlay');
+  var successOverlay = document.getElementById('success-overlay');
+  var confirmNum = document.getElementById('confirm-num');
+
+  grid.addEventListener('click', function(e){
+    var card = e.target.closest('.card');
+    if (!card) return;
+
+    if (alreadyVoted()){
+      pendingNum = null;
+      return; // un voto por navegador, control solo visual/local
+    }
+
+    pendingNum = card.getAttribute('data-num');
+    confirmNum.textContent = pendingNum;
+    confirmOverlay.classList.add('active');
+  });
+
+  document.getElementById('cancel-vote').addEventListener('click', function(){
+    confirmOverlay.classList.remove('active');
+    pendingNum = null;
+  });
+
+  confirmOverlay.addEventListener('click', function(e){
+    if (e.target === confirmOverlay){ confirmOverlay.classList.remove('active'); pendingNum = null; }
+  });
+
+  var confirmVoteBtn = document.getElementById('confirm-vote');
+  confirmVoteBtn.addEventListener('click', function(){
+    if (!pendingNum) return;
+
+    function registerLocalVote(){
+      var counts = getCounts();
+      counts[pendingNum] = (counts[pendingNum] || 0) + 1;
+      saveCounts(counts);
+      markVoted(pendingNum);
+      currentVoterPhone = null;
+      currentVoterName = null;
+      currentVoterDept = null;
+
+      confirmOverlay.classList.remove('active');
+      refreshVotedStyle();
+      successOverlay.classList.add('active');
+      pendingNum = null;
+    }
+
+    if (GOOGLE_SCRIPT_URL){
+      confirmVoteBtn.disabled = true;
+      confirmVoteBtn.textContent = 'Enviando…';
+      postToSheet({
+        nombre: currentVoterName,
+        whatsapp: currentVoterPhone,
+        departamento: currentVoterDept,
+        nominado: 'Nominado ' + pendingNum
+      }).then(function(json){
+        confirmVoteBtn.disabled = false;
+        confirmVoteBtn.textContent = 'Votar';
+        if (json && json.ok){
+          registerLocalVote();
+        } else {
+          confirmOverlay.classList.remove('active');
+          alert((json && json.message) || 'No se pudo registrar tu voto. Intenta de nuevo.');
+          pendingNum = null;
+        }
+      }).catch(function(){
+        confirmVoteBtn.disabled = false;
+        confirmVoteBtn.textContent = 'Votar';
+        confirmOverlay.classList.remove('active');
+        alert('No se pudo conectar con Google Sheets. Intenta de nuevo.');
+        pendingNum = null;
+      });
+    } else {
+      registerLocalVote();
+    }
+  });
+
+  document.getElementById('close-success').addEventListener('click', function(){
+    successOverlay.classList.remove('active');
+  });
+  successOverlay.addEventListener('click', function(e){
+    if (e.target === successOverlay){ successOverlay.classList.remove('active'); }
+  });
+
+})();
+</script>
+</body>
+</html>
